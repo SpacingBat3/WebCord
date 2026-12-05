@@ -115,7 +115,8 @@ export default function createMainWindow(...flags:MainWindowFlags): BrowserWindo
         "https://*/assets/sentry.*.js",
         "https://*/api/*/science",
         "https://*/api/*/channels/*/typing",
-        "https://*/api/*/track"
+        "https://*/api/*/track",
+        "https://*/api/*/metrics/*"
       ]
     },
     (details, callback) => {
@@ -129,7 +130,8 @@ export default function createMainWindow(...flags:MainWindowFlags): BrowserWindo
       const url = new URL(details.url);
       if (science || typingIndicator || fingerprinting)
         console.debug("[API] Blocking " + url.pathname);
-      if (url.pathname.endsWith("/science") || url.pathname.endsWith("/track"))
+      if (url.pathname.endsWith("/science") || url.pathname.endsWith("/track") ||
+          /^\/api\/[^/]+\/metrics\//.test(url.pathname))
         callback({ cancel: science });
       else if(/\/assets\/sentry\..*.js$/.test(url.pathname))
         callback({ cancel: sentry });
