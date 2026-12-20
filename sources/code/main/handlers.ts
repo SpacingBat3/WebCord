@@ -37,7 +37,7 @@ export function registerWebRequestHandler(ses = session.defaultSession) {
         callback({ cancel: sentry });
       else if (url.pathname.endsWith("/typing"))
         callback({ cancel: typingIndicator });
-      else if (url.pathname.endsWith("/api.js") || url.pathname.startsWith("/cdn-cgi/"))
+      else if (url.pathname.startsWith("/cdn-cgi/"))
         callback({ cancel: fingerprinting });
       else if (["127.0.0.1", "::1", "localhost"].includes(url.host))
         callback({ cancel: true });
