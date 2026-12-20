@@ -1,4 +1,3 @@
-import { EventEmitter } from "events";
 import { resolve } from "path";
 
 import kolor from "@spacingbat3/kolor";
@@ -40,17 +39,13 @@ const headerCallback: Parameters<Electron.WebRequest["onHeadersReceived"]>[0] = 
   callback({ responseHeaders });
 }
 
-export default function createMainWindow(...flags:MainWindowFlags): BrowserWindow {
+export default function createMainWindow(...[startHidden]:MainWindowFlags): BrowserWindow {
   const l10nStrings = new L10N().client;
 
-  const internalWindowEvents = new EventEmitter();
-
   // Check the window state
-
   const mainWindowState = new WinStateKeeper("mainWindow");
 
   // Browser window
-
   const win = new BrowserWindow({
     title: app.getName(),
     minWidth: appInfo.minWinWidth,
@@ -59,12 +54,12 @@ export default function createMainWindow(...flags:MainWindowFlags): BrowserWindo
     width: mainWindowState.initState.width,
     backgroundColor: appInfo.backgroundColor,
     transparent: appConfig.value.settings.general.window.transparent,
-    show: false,
+    show: !startHidden,
     webPreferences: {
       preload: resolve(app.getAppPath(), "app/code/renderer/preload/main.js"),
       nodeIntegration: false, // Never set to "true"!
       contextIsolation: true, // Isolates website from preloads.
-      sandbox: false, // Removes Node.js from preloads (TODO).
+      sandbox: true, // Removes Node.js from preloads.
       devTools: true, // Allows the use of the devTools.
       defaultFontFamily: fonts,
       enableWebSQL: false,
@@ -76,6 +71,42 @@ export default function createMainWindow(...flags:MainWindowFlags): BrowserWindo
       existsSync(resolve(app.getAppPath(),"sources/assets/icons/app.ico")) ?
         {icon: resolve(app.getAppPath(),"sources/assets/icons/app.ico")} : {}),
   });
+  // Splash
+  const splash = new WebContentsView({
+    webPreferences: {
+      preload: resolve(app.getAppPath(), "app/code/renderer/preload/splash.js"),
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: false,
+      defaultFontFamily: fonts,
+      enableWebSQL: false,
+      webgl: false
+    }
+  })
+  // Auto-resize content views.
+  win.contentView.setLayout({
+    ignoreDefaultMainAxisMargins: false,
+    mainAxisAlignment: "stretch",
+    crossAxisAlignment: "stretch"
+  });
+  let splashAnim = (async () => { try {
+    // Time to load the web contents
+    await splash.webContents.loadFile(resolve(app.getAppPath(), "sources/assets/web/html/load.html"));
+    // Time for animation to complete
+    await new Promise<void>(done => setTimeout(done, 1500));
+  } finally { } })();
+  /* Add splash as child view */{
+    const [width, height] = (win.getContentSize() as [number, number]);
+    splash.setBounds({
+      width, height, x: 0, y: 0
+    });
+    win.contentView.addChildView(splash);
+  }
+  // Load selected discord endpoint
+  void win.loadURL(knownInstancesList[appConfig.value.settings.advanced.currentInstance.radio][1].href)
+    // Hide splash:
+    .finally(() => splashAnim.finally(() => win.contentView.removeChildView(splash)))
+  // Connectivity issues handling
   win.webContents.on("did-fail-load", (_event, errorCode, errorDescription, validatedURL) => {
     if (errorCode <= -100 && errorCode >= -199)
     // Show offline page on connection errors.
@@ -93,13 +124,8 @@ export default function createMainWindow(...flags:MainWindowFlags): BrowserWindo
       }
     }, 1000);
   });
-  win.webContents.once("did-finish-load", () => {
-    console.debug("[PAGE] Starting to load the Discord page...");
-    if (!flags[0]) win.show();
-    setTimeout(() => {void win.loadURL(knownInstancesList[appConfig.value.settings.advanced.currentInstance.radio][1].href);}, 1500);
-  });
   if (mainWindowState.initState.isMaximized)
-    if(!flags[0] || win.isVisible())
+    if(!startHidden || win.isVisible())
       win.maximize();
     else
       win.once("show", () => win.maximize());
@@ -211,6 +237,7 @@ export default function createMainWindow(...flags:MainWindowFlags): BrowserWindo
         case "background-sync":
         case "speaker-selection":
         case "clipboard-sanitized-write":
+        case "display-capture":
           return perms[permission]??false;
         default:
           return null;
@@ -302,7 +329,6 @@ export default function createMainWindow(...flags:MainWindowFlags): BrowserWindo
       }
     });
   }
-  void win.loadFile(resolve(app.getAppPath(), "sources/assets/web/html/load.html"));
   win.setAutoHideMenuBar(appConfig.value.settings.general.menuBar.hide);
   win.setMenuBarVisibility(!appConfig.value.settings.general.menuBar.hide);
   // Add English to the spellchecker
@@ -397,20 +423,21 @@ export default function createMainWindow(...flags:MainWindowFlags): BrowserWindo
   });
 
   // Inject desktop capturer and block getUserMedia.
-  ipcMain.on("api-exposed", (_event, api:unknown) => {
-    if(typeof api !== "string") return;
-    console.debug("[IPC] Replace and spoof `getUserMedia` to block unauthorized screen sharing.");
-    const functionString = `{
-      const media = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-      navigator.mediaDevices.getUserMedia = Function.prototype.call.apply(Function.prototype.bind, [(constrains) => {
-        if(constrains?.audio?.mandatory || constrains?.video?.mandatory)
-          return Promise.reject(new DOMException("Invalid state.", "NotAllowedError"));
-        return media(constrains);
-      }]);
-      Object.defineProperty(navigator.mediaDevices.getUserMedia, "name", {value: "getUserMedia"});
-    }`;
-    win.webContents.executeJavaScript(`${functionString};0`)
-      .then(() => internalWindowEvents.emit("api", api.replaceAll("'","\\'")))
+  win.webContents.ipc.on("preload", () => {
+    console.debug("[Discord] Replace and spoof `getUserMedia` to block unauthorized screen sharing.");
+    type concat<T extends string[], S extends string> = T extends [string, ...infer R extends string[]] ?
+      `${T[0]}${R extends [string, ...string[]] ? `${S}${concat<R, S>}` : ""}` : "";
+    type concatFn = <T extends string[], S extends string>(thisArg: T, sep: S) => concat<T, S>;
+    const functionString = (Array.prototype.join.call as concatFn)([
+      'const media = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);',
+      'navigator.mediaDevices.getUserMedia = Function.prototype.call.apply(Function.prototype.bind, [(constrains) => {',
+      '  if(constrains?.audio?.mandatory || constrains?.video?.mandatory)',
+      '    return Promise.reject(new DOMException("Invalid state.", "NotAllowedError"));',
+      '  return media(constrains);',
+      '}]);',
+      'Object.defineProperty(navigator.mediaDevices.getUserMedia, "name", {value: "getUserMedia"});'
+    ] as const, '\n');
+    win.webContents.executeJavaScript(`{\n${functionString}\n};0` as const)
       .catch(commonCatches.throw);
   });
 
@@ -478,8 +505,7 @@ export default function createMainWindow(...flags:MainWindowFlags): BrowserWindo
       req.userGesture;
 
     if (!checkStatus) {
-      // Note: null is also valid according to Electron docs
-      callback(null as unknown as Electron.Streams);
+      callback(null);
       return;
     }
 
@@ -521,28 +547,18 @@ export default function createMainWindow(...flags:MainWindowFlags): BrowserWindo
         else
           return null;
       });
-      const autoResize = () => setImmediate(() => view.setBounds({
-        ...win.getBounds(),
-        x: 0,
-        y: 0,
-      }));
       ipcMain.handleOnce("capturer-get-settings", () => {
         return appConfig.value.screenShareStore;
       });
       ipcMain.once("closeCapturerView", (_event, data: Electron.Streams) => {
         win.contentView.removeChildView(view);
         view.webContents.delete();
-        win.removeListener("resize", autoResize);
         ipcMain.removeHandler("capturer-get-settings");
         callback(data);
         lock = false;
       });
       win.contentView.addChildView(view);
       void view.webContents.loadFile(resolve(app.getAppPath(), "sources/assets/web/html/capturer.html"));
-      view.webContents.once("did-finish-load", () => {
-        autoResize();
-        win.on("resize", autoResize);
-      });
     } else srcPromise.then(sources => {
       let allowAudioSharing = false;
       // FIXME: L10N
@@ -558,7 +574,7 @@ export default function createMainWindow(...flags:MainWindowFlags): BrowserWindo
       if (sources[0]) callback({
         video: sources[0],
         ...(allowAudioSharing ? { audio: "loopback" } : {})
-      }); else callback(null as unknown as Electron.Streams);
+      }); else callback(null);
     }).catch(async (error: unknown) => {
       if (error === "Failed to get sources.") {
         if((await dialog.showMessageBox({
@@ -578,15 +594,5 @@ export default function createMainWindow(...flags:MainWindowFlags): BrowserWindo
       } else commonCatches.print(error);
     });
   },{ useSystemPicker: true });
-
-  // IPC events validated by secret "API" key and sender frame.
-  internalWindowEvents.on("api", (safeApi:string) => {
-    ipcMain.removeAllListeners("paste-workaround");
-    ipcMain.on("paste-workaround", (event, api:unknown) => {
-      if(safeApi !== api || event.senderFrame?.url !== win.webContents.getURL()) return;
-      console.debug("[Clipboard] Applying workaround to the image...");
-      win.webContents.paste();
-    });
-  });
   return win;
 }
