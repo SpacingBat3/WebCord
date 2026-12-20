@@ -26,7 +26,7 @@ import { MakerSquirrel } from "@electron-forge/maker-squirrel";
 
 // Publishers
 
-import { PublisherGithub } from "@electron-forge/publisher-github";
+import { PublisherGitHub } from "@electron-forge/publisher-github";
 
 // Plugins
 
@@ -223,7 +223,7 @@ const config:ForgeConfig = {
     ] : [])
   ],
   publishers: [
-    new PublisherGithub({
+    new PublisherGitHub({
       prerelease: getBuildID() === "devel",
       repository: {
         owner: author,
