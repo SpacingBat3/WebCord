@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  publish:
+  make:
     strategy:
       matrix:
         include:
@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
-          node-version: ${{ matrix.name == 'Windows' && '24.x' || 'latest' }}
+          node-version: 'latest'
           cache: npm
 
       - name: Install dependencies (NPM)
@@ -46,12 +46,32 @@ jobs:
             app
             cache/tsc.json
 
-      - name: Publish distributables (${{ matrix.arch}})
-        uses: nick-fields/retry@v4
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Make distributables (${{ matrix.arch}})
+        run: npm run make -- -a ${{ matrix.arch }}
+
+      - name: Upload as artifact
+        uses: actions/upload-artifact@v7
         with:
-          retry_on: error
-          max_attempts: ${{ matrix.name == 'Windows' && 6 || 3 }}
-          timeout_minutes: ${{ matrix.name == 'Windows' && 15 || 10 }}
-          command: npm run publish -- -a ${{ matrix.arch }}
+          name: make-${{ matrix.runner }}_${{ matrix.arch }}
+          path: |
+            out/release/make/
+            out/release/make-results/
+  release:
+    needs: make
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 'latest'
+          cache: npm
+      - name: Install dependencies (NPM)
+        run: npm ci
+      - name: Restore make progress
+        uses: actions/download-artifact@v8
+        with:
+          pattern: make-*
+          path: out/release
+          merge-multiple: true
+      - name: Make new release
+        run: npm run release -- --from-make
