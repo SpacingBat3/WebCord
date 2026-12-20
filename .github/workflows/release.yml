@@ -27,7 +27,8 @@ jobs:
     name: ${{ matrix.name }} (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
     env:
-      WEBCORD_BUILD: ${{ contains(github.ref_name, '-') && 'RELEASE' || 'DEVEL' }}
+      # Infer build type using tag value
+      WEBCORD_BUILD: ${{ contains(github.ref_name, '-') && 'DEVEL' || 'RELEASE' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
