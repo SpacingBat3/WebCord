@@ -11,7 +11,7 @@ import {
 
 import { appConfig } from "./config";
 import { EventEmitter } from "events";
-import { createGithubIssue } from "./bug";
+import { createGitHubIssue } from "./bug";
 import L10N from "../../common/modules/l10n";
 import loadSettingsWindow from "../windows/settings";
 import loadDocsWindow from "../windows/docs";
@@ -129,7 +129,7 @@ export function tray(parent: Electron.BrowserWindow): Electron.Tray {
     }] : []),
     {
       label: strings.help.bugs,
-      click: () => void createGithubIssue().catch(commonCatches.throw)
+      click: () => void createGitHubIssue().catch(commonCatches.throw)
     },
     {
       label: strings.windows.about,
@@ -276,7 +276,7 @@ export function bar(repoLink: string, parent: Electron.BrowserWindow): Electron.
         // Documentation
         { label: strings.windows.docs, click: () => void loadDocsWindow(parent).catch(commonCatches.throw) },
         // Report a bug
-        { label: strings.help.bugs, click: () => void createGithubIssue().catch(commonCatches.throw) }
+        { label: strings.help.bugs, click: () => void createGitHubIssue().catch(commonCatches.throw) }
       ]
     }
   ]);
