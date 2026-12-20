@@ -134,39 +134,6 @@ export default function createMainWindow(...[startHidden]:MainWindowFlags): Brow
   if(appConfig.value.settings.advanced.csp.enabled)
     win.webContents.session.webRequest.onHeadersReceived(headerCallback);
 
-  win.webContents.session.webRequest.onBeforeRequest(
-    {
-      urls: [
-        "https://*/cdn-cgi/**",
-        "https://*/assets/sentry.*.js",
-        "https://*/api/*/science",
-        "https://*/api/*/channels/*/typing",
-        "https://*/api/*/track"
-      ]
-    },
-    (details, callback) => {
-      const {
-        science,
-        sentry,
-        fingerprinting,
-        typingIndicator
-      } = appConfig.value.settings.privacy.blockApi;
-      /** Parsed URL of the request. */
-      const url = new URL(details.url);
-      if (science || typingIndicator || fingerprinting)
-        console.debug("[API] Blocking " + url.pathname);
-      if (url.pathname.endsWith("/science") || url.pathname.endsWith("/track"))
-        callback({ cancel: science });
-      else if(/\/assets\/sentry\..*.js$/.test(url.pathname))
-        callback({ cancel: sentry });
-      else if (url.pathname.endsWith("/typing"))
-        callback({ cancel: typingIndicator });
-      else if (url.pathname.endsWith("/api.js") || url.pathname.startsWith("/cdn-cgi/"))
-        callback({ cancel: fingerprinting });
-      else
-        callback({ cancel: false });
-    },
-  );
   // (Device) permissions check/request handlers:
   {
     /** List of domains, urls or protocols accepted by permission handlers. */

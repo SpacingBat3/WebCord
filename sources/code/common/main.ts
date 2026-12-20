@@ -32,6 +32,7 @@ import { getBuildInfo } from "./modules/client";
 import { getRecommendedGPUFlags, getRecommendedOSFlags } from "../main/modules/optimize";
 import { styles } from "../main/modules/extensions";
 import { parseArgs, ParseArgsConfig, stripVTControlCharacters, debug } from "util";
+import { registerWebRequestHandler } from "../main/handlers";
 
 const argvConfig = Object.freeze(({
   options: Object.freeze({
@@ -361,6 +362,7 @@ function main(): void {
     }, 30/*min*/*60000);
     checkVersion(updateInterval).catch(commonCatches.print);
     const mainWindow = createMainWindow(startHidden);
+    registerWebRequestHandler(mainWindow.webContents.session);
 
     // WebSocket server
     import("../main/modules/socket.mjs")

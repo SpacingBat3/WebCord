@@ -34,6 +34,42 @@ export default function startServer() {
   });
   server.stdout?.pipe(process.stdout);
   server.stderr?.pipe(process.stderr);
+  const hookDialog: LocalHookFn<"INVITE_BROWSER"|"GUILD_TEMPLATE_BROWSER"> = (...args) => {
+    const [parsedData,origin,port] = args;
+    const parent = getMainWindow();
+    if(lock) {
+      console.debug('[WSS] Blocked request "'+parsedData.cmd+'" (WSS locked).');
+      return WebSocketClose.TryAgainLater;
+    }
+    lock = true;
+    if(port === undefined)
+      return undefined;
+    const winProperties = parsedData.cmd === "GUILD_TEMPLATE_BROWSER" ?
+      {width: 960} : {};
+    const child = initWindow("invite", parent, {...winProperties,
+      webPreferences: {
+        nodeIntegration: false,
+        contextIsolation: true,
+        sandbox: true,
+        disableDialogs: true
+      }
+    });
+    if(child === undefined) return undefined;
+    const path = parsedData.cmd === "INVITE_BROWSER" ?
+      "/invite/" : "/template/";
+    const parentOrigin = new URL(parent.webContents.getURL()).origin;
+    const type = /^https?:\/\/(?:[a-z]+\.)?discord\.com$/;
+    const childOrigin = origin === null || (
+      type.test(origin) && type.test(parentOrigin)
+    ) ? parentOrigin : origin;
+    void child.loadURL(childOrigin+path+parsedData.args.code);
+    child.webContents.once("did-finish-load", () => {
+      child.show();
+    });
+    child.webContents.once("will-navigate", () => child.close());
+    child.once("closed", () => lock = false);
+    return undefined;
+  };
   server.once("spawn", () => {
     server.postMessage(
       l10n.client.log.listenPort.replace(
@@ -41,46 +77,6 @@ export default function startServer() {
         kolor.underline(kolor.blueBright("%s"))
       )
     );
-    const hookDialog: LocalHookFn<"INVITE_BROWSER"|"GUILD_TEMPLATE_BROWSER"> = (...args) => {
-      const [parsedData,origin,port] = args;
-      const parent = getMainWindow();
-      if(lock) {
-        console.debug('[WSS] Blocked request "'+parsedData.cmd+'" (WSS locked).');
-        return WebSocketClose.TryAgainLater;
-      }
-      lock = true;
-      if(port === undefined)
-        return undefined;
-      const winProperties = parsedData.cmd === "GUILD_TEMPLATE_BROWSER" ?
-        {width: 960} : {};
-      const child = initWindow("invite", parent, {...winProperties,
-        webPreferences: {
-          nodeIntegration: false,
-          contextIsolation: true,
-          sandbox: true,
-          disableDialogs: true
-        }
-      });
-      if(child === undefined) return undefined;
-      const path = parsedData.cmd === "INVITE_BROWSER" ?
-        "/invite/" : "/template/";
-      const parentOrigin = new URL(parent.webContents.getURL()).origin;
-      const type = /^https?:\/\/(?:[a-z]+\.)?discord\.com$/;
-      const childOrigin = origin === null || (
-        type.test(origin) && type.test(parentOrigin)
-      ) ? parentOrigin : origin;
-      void child.loadURL(childOrigin+path+parsedData.args.code);
-      child.webContents.once("did-finish-load", () => {
-        child.show();
-      });
-      child.webContents.once("will-navigate", () => child.close());
-      child.once("closed", () => lock = false);
-      // Blocks requests to WebCord's WS, to prevent loops.
-      child.webContents.session.webRequest.onBeforeRequest({
-        urls: ["ws://127.0.0.1:"+port.toString()+"/*"]
-      }, (_details,callback) => callback({cancel: true}));
-      return undefined;
-    };
     const hooks = Object.freeze([
       "INVITE_BROWSER","GUILD_TEMPLATE_BROWSER","DEEP_LINK_CHANNEL"
     ] as const satisfies readonly (keyof HookSignatures)[]);
