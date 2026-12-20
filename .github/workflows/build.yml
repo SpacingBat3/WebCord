@@ -34,6 +34,9 @@ jobs:
           node-version: 'latest'
           cache: npm
 
+      - name: Update package manger
+        run: npm i -g npm@latest
+
       - name: Install dependencies (NPM)
         run: npm ci
 
@@ -77,6 +80,9 @@ jobs:
         with:
           node-version: 'latest'
           cache: npm
+
+      - name: Update package manger
+        run: npm i -g npm@latest
 
       - name: Install dependencies (NPM)
         run: npm ci
