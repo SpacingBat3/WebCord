@@ -83,6 +83,7 @@ export default function createMainWindow(...[startHidden]:MainWindowFlags): Brow
       webgl: false
     }
   })
+  splash.setBackgroundColor(win.getBackgroundColor())
   // Auto-resize content views.
   win.contentView.setLayout({
     ignoreDefaultMainAxisMargins: false,
