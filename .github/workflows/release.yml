@@ -36,7 +36,11 @@ jobs:
           cache: npm
 
       - name: Update package manger
-        run: npm i -g npm@latest
+        if:  ${{ matrix.name == 'Linux' }}
+        run: |
+          _OLDVER="$(npm --version)"
+          npm i -g npm@latest
+          echo "Updated NPM: v${_OLDVER} -> v$(npm --version)"
 
       - name: Install dependencies (NPM)
         run: npm ci
@@ -69,7 +73,11 @@ jobs:
           node-version: 'latest'
           cache: npm
       - name: Update package manger
-        run: npm i -g npm@latest
+        if:  ${{ matrix.name == 'Linux' }}
+        run: |
+          _OLDVER="$(npm --version)"
+          npm i -g npm@latest
+          echo "Updated NPM: v${_OLDVER} -> v$(npm --version)"
       - name: Install dependencies (NPM)
         run: npm ci
       - name: Restore make progress
