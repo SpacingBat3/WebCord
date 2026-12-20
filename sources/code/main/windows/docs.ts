@@ -17,13 +17,14 @@ async function handleEvents(docsWindow: Electron.BrowserWindow) {
   (await e).ipcMain.removeHandler("documentation-load");
   (await e).ipcMain.removeAllListeners("documentation-show");
   (await e).ipcMain.handle("documentation-load", async loadEvt => {
-    if(loadEvt.senderFrame?.url !== docsWindow.webContents.getURL()) return;
+    if (loadEvt.senderFrame?.url !== docsWindow.webContents.getURL())
+      return undefined;
     (await e).ipcMain.once("documentation-show", showEvt => {
       if(!docsWindow.isDestroyed() && showEvt.senderFrame?.url === docsWindow.webContents.getURL()) {
         docsWindow.show();
       }
     });
-    (await resolve)((await e).app.getAppPath(), readmeFile);
+    return (await resolve)((await e).app.getAppPath(), readmeFile);
   });
 }
 

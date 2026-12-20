@@ -66,7 +66,7 @@ function fixImages(container:HTMLElement) {
 
 function handleUrls(container:HTMLElement, article:HTMLElement, mdPrevious: string):void {
   for(const link of container.getElementsByTagName("a")){
-    link.addEventListener("click", () => {
+    link.addEventListener("click", (evt) => {
       window.history.replaceState("", "", pathToFileURL(mdPrevious));
       // Handle links with the whitelisted protocols
       if(protocols.secure.includes(new URL(link.href).protocol)) {
@@ -99,6 +99,7 @@ function handleUrls(container:HTMLElement, article:HTMLElement, mdPrevious: stri
             document.body.appendChild(article);
             window.history.pushState("", "", htmlFileUrl);
             menuHeader.innerHTML = oldHeader;
+            evt.preventDefault();
             return false;
           }
           promise = loadMarkdown(container,mdFile);
@@ -116,6 +117,7 @@ function handleUrls(container:HTMLElement, article:HTMLElement, mdPrevious: stri
         }
       }
       window.history.pushState("", "", htmlFileUrl);
+      evt.preventDefault();
       return false;
     });
   }
