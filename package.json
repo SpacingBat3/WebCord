@@ -82,5 +82,8 @@
   "allowScripts": {
     "@bitdisaster/exe-icon-extractor@1.0.10": true,
     "electron-winstaller@5.4.4": true
+  },
+  "patchedDependencies": {
+    "electron-installer-redhat@4.0.0": "patches/electron-installer-redhat@4.0.0.patch"
   }
 }

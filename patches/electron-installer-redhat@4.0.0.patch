@@ -1,0 +1,13 @@
+--- a/resources/spec.ejs	
++++ b/resources/spec.ejs	
+@@ -23,9 +23,9 @@
+ 
+ 
+ %>%install
+ mkdir -p %{buildroot}/usr/
+-cp <%= process.platform === 'darwin' ? '-R' : '-r' %> usr/* %{buildroot}/usr/
++cp <%= process.platform === 'darwin' ? '-R' : '-r' %> ../usr/. %{buildroot}/usr/
+ 
+ 
+ %files
+ /usr/bin/<%= name %>
