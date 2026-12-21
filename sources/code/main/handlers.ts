@@ -39,7 +39,7 @@ export function registerWebRequestHandler(ses = session.defaultSession) {
         callback({ cancel: typingIndicator });
       else if (url.pathname.startsWith("/cdn-cgi/"))
         callback({ cancel: fingerprinting });
-      else if (["127.0.0.1", "::1", "localhost"].includes(url.hostname))
+      else if (["127.0.0.1", "[::1]", "localhost"].includes(url.hostname))
         callback({ cancel: true });
       else
         callback({ cancel: false });
