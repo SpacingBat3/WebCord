@@ -104,12 +104,7 @@ jobs:
             cache/tsc.json
 
       - name: Generate distributables (${{ matrix.arch }})
-        uses: nick-fields/retry@v4
-        with:
-          retry_on: error
-          max_attempts: 3
-          timeout_minutes: 10
-          command: npm run make -- -a ${{ matrix.arch }}
+        run: npm run make -- -a ${{ matrix.arch }}
 
       - name: Upload distributables as artifact
         uses: actions/upload-artifact@v7
