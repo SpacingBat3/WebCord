@@ -3,7 +3,7 @@
   "name": "webcord",
   "productName": "WebCord",
   "desktopName": "webcord",
-  "version": "4.14.0",
+  "version": "5.0.0",
   "description": "A Discord made with the Electron API.",
   "main": "app/code/common/main.js",
   "scripts": {
