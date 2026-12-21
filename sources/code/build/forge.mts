@@ -230,7 +230,7 @@ const config:ForgeConfig = {
         name: "WebCord"
       },
       generateReleaseNotes: true,
-      draft: false
+      draft: true
     })
   ],
   plugins: [
