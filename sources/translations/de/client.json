@@ -55,7 +55,10 @@
         "mention": {
             "one": "erwähnen",
             "other": "erwähnt",
-            "two": "Erwähnungen"
+            "two": "Erwähnungen",
+            "zero": "",
+            "few": "",
+            "many": ""
         }
     },
     "dialog": {
@@ -95,7 +98,8 @@
                 "video": "Kamera",
                 "audio": "Mikrofon",
                 "notifications": "Benachrichtigungen",
-                "title": "Berechtigungsanfrage-Handler"
+                "title": "Berechtigungsanfrage-Handler",
+                "systemAudio": ""
             }
         },
         "screenShare": {

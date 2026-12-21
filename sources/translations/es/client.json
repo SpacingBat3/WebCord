@@ -76,7 +76,8 @@
                 "video": "cámara",
                 "notifications": "notificaciones",
                 "title": "Gestor de las solicitudes de permisos",
-                "message": "¿Quieres conceder a Discord acceso a %s?"
+                "message": "¿Quieres conceder a Discord acceso a %s?",
+                "systemAudio": ""
             }
         },
         "mod": {

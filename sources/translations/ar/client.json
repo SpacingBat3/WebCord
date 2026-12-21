@@ -78,7 +78,8 @@
                 "message": "هل تريد منح دسكورد حق الوصول لـ %s؟",
                 "video": "الكامرة",
                 "audio": "الميكروفون",
-                "notifications": "الإشعارات"
+                "notifications": "الإشعارات",
+                "systemAudio": ""
             }
         },
         "mod": {
@@ -115,7 +116,11 @@
         "quit": "أنهِ",
         "mention": {
             "one": "ذكرى",
-            "other": "ذكريات"
+            "other": "ذكريات",
+            "zero": "",
+            "few": "",
+            "many": "",
+            "two": ""
         }
     }
 }

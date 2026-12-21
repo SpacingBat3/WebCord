@@ -86,7 +86,8 @@
                 "message": "¿Quieres permitir a discord acceso a %s?",
                 "audio": "Microfono",
                 "notifications": "Notificaciones",
-                "video": "Camara"
+                "video": "Camara",
+                "systemAudio": ""
             }
         },
         "mod": {

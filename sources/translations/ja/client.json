@@ -15,7 +15,11 @@
         "quit": "終了",
         "mention": {
             "one": "言及",
-            "other": "言及"
+            "other": "言及",
+            "zero": "",
+            "few": "",
+            "many": "",
+            "two": ""
         }
     },
     "windows": {
@@ -53,7 +57,8 @@
                 "message": "Discordに%sへのアクセス権限を付与しますか？",
                 "video": "カメラ",
                 "audio": "マイク",
-                "notifications": "通知"
+                "notifications": "通知",
+                "systemAudio": ""
             }
         },
         "screenShare": {

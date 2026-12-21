@@ -6,7 +6,9 @@
             "one": "wzmianka",
             "few": "wzmianki",
             "many": "wzmianek",
-            "other": "wzmianek"
+            "other": "wzmianek",
+            "zero": "",
+            "two": ""
         }
     },
     "context": {

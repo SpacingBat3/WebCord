@@ -3,7 +3,12 @@
         "toggle": "Schakel",
         "quit": "Afsluiten",
         "mention": {
-            "one": "Benoem"
+            "one": "Benoem",
+            "zero": "",
+            "few": "",
+            "many": "",
+            "other": "",
+            "two": ""
         }
     },
     "menubar": {
@@ -57,7 +62,8 @@
                 "message": "Wil je Discord toegang verlenen tot de %s?",
                 "title": "Behandelaar van toestemmingsverzoeken",
                 "audio": "microfoon",
-                "video": "camera"
+                "video": "camera",
+                "systemAudio": ""
             },
             "request": {
                 "denied": "%s: Toestemmingsverzoek aan %s afgewezen."
