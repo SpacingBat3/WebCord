@@ -22,7 +22,8 @@ import { MakerZIP }      from "@electron-forge/maker-zip";
 import { MakerAppImage } from "@reforged/maker-appimage";
 import { MakerDMG }      from "@electron-forge/maker-dmg";
 import { MakerWix }      from "@electron-forge/maker-wix";
-import { MakerSquirrel } from "@electron-forge/maker-squirrel";
+//import { MakerSquirrel } from "@electron-forge/maker-squirrel";
+import { MakerMSIX }     from "@electron-forge/maker-msix";
 
 // Publishers
 
@@ -34,7 +35,7 @@ import { FusesPlugin } from "@electron-forge/plugin-fuses";
 
 // Constrains
 
-const packageJson = new PackageJSON(["author","version","name"]);
+const packageJson = new PackageJSON(["author","description","version","name"]);
 const projectPath = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const appUserModelId = process.env["WEBCORD_WIN32_APPID"];
 const flatpakId = process.env["WEBCORD_FLATPAK_ID"]?.toLowerCase() ??
@@ -119,22 +120,21 @@ const config:ForgeConfig = {
   makers: [
     /* === STABLE MAKERS: === */
     new MakerZIP({}, ["win32"] satisfies NodeJS.Platform[]),
-    // Finally, some kind of installer in the configuration for Windows!
-    new MakerSquirrel((arch) => ({
-      setupIcon: `${iconFile}.ico`,
-      setupExe: `${packageJson.data.name}-squirrel-${arch}.exe`,
-      setupMsi: `${packageJson.data.name}-squirrel-${arch}.msi`,
-      noMsi: false,
-      fixUpPaths: true,
-      iconUrl: `https://raw.githubusercontent.com/SpacingBat3/WebCord/${packageJson.data.version}/${iconFile}.ico`,
-      noDelta: true
-    })),
-    new MakerDMG((arch) => ({
-      // See: https://github.com/electron/forge/issues/3517
-      name: `WebCord (${arch})`,
+    new MakerMSIX({
+      manifestVariables: {
+        appDisplayName: "WebCord",
+        packageDisplayName: "WebCord",
+        publisher: author,
+        packageDescription: packageJson.data.description,
+        packageBackgroundColor: "#4185d3",
+        packageVersion: packageJson.data.version,
+      },
+    }),
+    new MakerDMG({
+      name: "WebCord",
       icon: `${iconFile}.icns`,
       overwrite: true,
-    } as const)),
+    }),
     new MakerAppImage({ options: {
       icon: `${iconFile}.png`,
       genericName: desktopGeneric,
