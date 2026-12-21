@@ -63,13 +63,10 @@ jobs:
         include:
           - runner: ubuntu-latest
             name: Linux
-            arch: x64,arm64
           - runner: windows-latest
             name: Windows
-            arch: x64,arm64
           - runner: macos-latest
             name: macOS
-            arch: x64,arm64 #,universal
 
     name: '${{ matrix.name }} (${{ matrix.build }})'
     runs-on: ${{ matrix.runner }}
@@ -103,8 +100,8 @@ jobs:
             app
             cache/tsc.json
 
-      - name: Generate distributables (${{ matrix.arch }})
-        run: npm run make -- -a ${{ matrix.arch }}
+      - name: Generate distributables
+        run: npm run make -- -a x64,arm64
 
       - name: Upload distributables as artifact
         uses: actions/upload-artifact@v7

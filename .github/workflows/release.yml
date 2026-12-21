@@ -1,6 +1,6 @@
 # $schema: https://json.schemastore.org/github-workflow
 
-name: Publish release
+name: Make release
 on:
   push:
     tags:
@@ -16,15 +16,12 @@ jobs:
         include:
           - name: Linux
             runner: ubuntu-latest
-            arch: x64,arm64
           - name: Windows
             runner: windows-latest
-            arch: x64,arm64
           - name: macOS
             runner: macos-latest
-            arch: x64,arm64 #,universal
 
-    name: ${{ matrix.name }} (${{ matrix.arch }})
+    name: Create distributables (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
     env:
       # Infer build type using tag value
@@ -54,18 +51,19 @@ jobs:
             app
             cache/tsc.json
 
-      - name: Make distributables (${{ matrix.arch}})
-        run: npm run make -- -a ${{ matrix.arch }}
+      - name: Make distributables
+        run: npm run make -- -a x64,arm64
 
       - name: Upload as artifact
         uses: actions/upload-artifact@v7
         with:
-          name: make-${{ matrix.runner }}_${{ matrix.arch }}
+          name: make-${{ matrix.name }}
           path: |
             out/release/make/
             out/release/make-results/
   release:
     needs: make
+    name: Upload to GitHub as a release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
