@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+env:
+  # Infer build type using tag value
+  WEBCORD_BUILD: ${{ contains(github.ref_name, '-') && 'DEVEL' || 'RELEASE' }}
+
 jobs:
   make:
     strategy:
@@ -23,9 +27,6 @@ jobs:
 
     name: Create distributables (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
-    env:
-      # Infer build type using tag value
-      WEBCORD_BUILD: ${{ contains(github.ref_name, '-') && 'DEVEL' || 'RELEASE' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
