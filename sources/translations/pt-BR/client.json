@@ -90,8 +90,7 @@
                 "message": "Deseja conceder ao Discord acesso ao(à) %s?",
                 "video": "câmera",
                 "audio": "microfone",
-                "notifications": "notificações",
-                "systemAudio": ""
+                "notifications": "notificações"
             }
         },
         "mod": {

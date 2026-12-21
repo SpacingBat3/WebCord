@@ -113,6 +113,5 @@
                 "autoscroll": "Activer le défilement par le clic du milieu (aka. <i>défilement automatique</i>)."
             }
         }
-    },
-    "$schema": ""
+    }
 }

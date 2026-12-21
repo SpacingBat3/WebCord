@@ -4,11 +4,7 @@
         "toggle": "Alternar",
         "mention": {
             "other": "Menções",
-            "one": "Menção",
-            "zero": "",
-            "few": "",
-            "many": "",
-            "two": ""
+            "one": "Menção"
         }
     },
     "context": {
@@ -84,8 +80,7 @@
                 "message": "Você deseja conceder ao Discord acesso ao %s?",
                 "video": "câmera",
                 "audio": "microfone",
-                "notifications": "notificações",
-                "systemAudio": ""
+                "notifications": "notificações"
             }
         },
         "mod": {

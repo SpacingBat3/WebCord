@@ -72,8 +72,7 @@
                 "audio": "micròfon",
                 "notifications": "notificacions",
                 "message": "Voleu donar a Discord access a %s?",
-                "title": "Manipulador de sol·licitud de permís",
-                "systemAudio": ""
+                "title": "Manipulador de sol·licitud de permís"
             }
         },
         "mod": {
@@ -101,11 +100,7 @@
         "quit": "Sortir",
         "mention": {
             "one": "menció",
-            "other": "mencions",
-            "zero": "",
-            "few": "",
-            "many": "",
-            "two": ""
+            "other": "mencions"
         }
     },
     "help": {

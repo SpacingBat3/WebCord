@@ -18,8 +18,7 @@
         "edit": {
             "groupName": "Modifica",
             "undo": "Annulla",
-            "redo": "Ripeti",
-            "selectAll": ""
+            "redo": "Ripeti"
         },
         "view": {
             "groupName": "Visualizza",
@@ -73,8 +72,7 @@
                 "title": "Gestore di richiesta dei permessi",
                 "message": "Vuoi permettere a Discord di accedere al file %s?",
                 "video": "fotocamera",
-                "audio": "microfono",
-                "systemAudio": ""
+                "audio": "microfono"
             },
             "request": {
                 "denied": "%s: Ho negato il permesso richiesto su %s."
@@ -107,15 +105,7 @@
     },
     "tray": {
         "toggle": "Mostra",
-        "quit": "Esci",
-        "mention": {
-            "zero": "",
-            "few": "",
-            "one": "",
-            "many": "",
-            "other": "",
-            "two": ""
-        }
+        "quit": "Esci"
     },
     "windows": {
         "settings": "Impostazioni",

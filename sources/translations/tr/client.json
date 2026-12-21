@@ -4,11 +4,7 @@
         "quit": "Çık",
         "mention": {
             "one": "bahset",
-            "other": "bahsetmeler",
-            "zero": "",
-            "few": "",
-            "many": "",
-            "two": ""
+            "other": "bahsetmeler"
         }
     },
     "context": {
@@ -90,8 +86,7 @@
                 "message": "Discord'a %s erişim izni vermek istiyor musunuz?",
                 "video": "kamera",
                 "audio": "mikrofon",
-                "notifications": "bildirimler",
-                "systemAudio": ""
+                "notifications": "bildirimler"
             }
         },
         "mod": {
