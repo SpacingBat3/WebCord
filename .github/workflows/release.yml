@@ -64,6 +64,7 @@ jobs:
             out/release/make-results/
   release:
     needs: make
+    environment: GitHub Releases
     name: Upload to GitHub as a release
     runs-on: ubuntu-latest
     steps:
