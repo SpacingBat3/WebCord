@@ -88,4 +88,6 @@ jobs:
           path: out/release
           merge-multiple: true
       - name: Make new release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run release -- --from-make
