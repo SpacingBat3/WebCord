@@ -82,7 +82,8 @@
                 "video": "à la caméra",
                 "audio": "au micro",
                 "notifications": "aux notifications",
-                "title": "Traitement des demandes de permission"
+                "title": "Traitement des demandes de permission",
+                "systemAudio": "capturer l'audio du système"
             }
         },
         "mod": {
