@@ -1,7 +1,7 @@
 name: Feature request
+type: Feature
 description: Suggest an idea for this project.
 assignees: ['SpacingBat3']
-labels: ['type:feat']
 body:
   - type: textarea
     id: 

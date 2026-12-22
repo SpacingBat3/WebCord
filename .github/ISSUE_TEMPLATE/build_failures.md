@@ -1,8 +1,8 @@
 ---
 name: Build failure report.
+type: Build
 about: Report issues when building / packaging the application.
 title: ''
-labels: 'type:build'
 assignees: SpacingBat3
 
 ---
