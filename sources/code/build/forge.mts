@@ -37,7 +37,7 @@ import { FusesPlugin } from "@electron-forge/plugin-fuses";
 
 const packageJson = new PackageJSON(["author","description","version","name"]);
 const projectPath = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const appUserModelId = process.env["WEBCORD_WIN32_APPID"];
+const appUserModelId = process.env["WEBCORD_WIN32_APPID"] ?? "SpacingBat3.WebCord";
 const flatpakId = process.env["WEBCORD_FLATPAK_ID"]?.toLowerCase() ??
   "io.github.spacingbat3.webcord";
 const author = packageJson.data.author !== undefined ? new Person(packageJson.data.author).name : "SpacingBat3";
@@ -251,7 +251,7 @@ const config:ForgeConfig = {
       /** Generates `buildInfo.json` file and saves it somewhere. */
       async function writeBuildInfo() {
         const buildConfig: BuildInfo = {
-          ...(platform === "win32" && appUserModelId !== undefined ? { AppUserModelId: appUserModelId } : {}),
+          ...(platform === "win32" ? { AppUserModelId: appUserModelId } : {}),
           type: getBuildID(),
           commit: getBuildID() === "devel" ? (await getCommit())??undefined : undefined,
           features: {
