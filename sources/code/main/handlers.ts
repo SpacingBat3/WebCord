@@ -13,6 +13,7 @@ export function registerWebRequestHandler(ses = session.defaultSession) {
         "https://*/api/*/channels/*/typing",
         "https://*/api/*/track",
         "https://*/api/*/metrics/*",
+        "https://*/api/*/beaker",
         // Additional filters
         "*://localhost:*/**",
         "*://127.0.0.1:*/**",
@@ -31,7 +32,7 @@ export function registerWebRequestHandler(ses = session.defaultSession) {
       if (science || typingIndicator || fingerprinting)
         console.debug("[API] Blocking " + url.pathname);
       if (url.pathname.endsWith("/science") || url.pathname.endsWith("/track")
-        || url.pathname.includes("/metrics/"))
+        || url.pathname.includes("/metrics/") || url.pathname.endsWith("/beaker"))
         callback({ cancel: science });
       else if (url.pathname.includes("/assets/sentry"))
         callback({ cancel: sentry });
